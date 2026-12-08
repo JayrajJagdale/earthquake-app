@@ -16,10 +16,13 @@ class AppDataProvider with ChangeNotifier {
   String _orderBy = 'time';
   String? _currentCity;
   final double _maxRadiusKmThreshold = 20001.6;
+  double _minmagnitude = 4;
   bool _shouldUseLocation = false;
   EarthquakeModel? earthquakeModel;
 
   double get maxRadiusKm => _maxRadiusKm;
+
+  double get minmagnitude => _minmagnitude;
 
   double get latitude => _latitude;
 
@@ -50,7 +53,7 @@ class AppDataProvider with ChangeNotifier {
     queryParams['format'] = 'geojson';
     queryParams['starttime'] = _startTime;
     queryParams['endtime'] = _endTime;
-    queryParams['minmagnitude'] = '4';
+    queryParams['minmagnitude'] = '$_minmagnitude';
     queryParams['orderby'] = _orderBy;
     queryParams['limit'] = '500';
     queryParams['latitude'] = '$_latitude';
@@ -100,6 +103,18 @@ class AppDataProvider with ChangeNotifier {
 
   void setEndTime(String date) {
     _endTime = date;
+    _setQueryParams();
+    notifyListeners();
+  }
+
+  void sliderMinMagnitude(double value) {
+    _minmagnitude = value;
+    _setQueryParams();
+    notifyListeners();
+  }
+
+  void sliderMaxRadius(double value) {
+    _maxRadiusKm = value;
     _setQueryParams();
     notifyListeners();
   }

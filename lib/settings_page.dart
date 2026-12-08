@@ -86,6 +86,45 @@ class _SettingsPageState extends State<SettingsPage> {
                 },
               ),
             ),
+            provider.shouldUseLocation
+                ? Column(
+                    children: [
+                      Text(
+                        'Set new MaxRadius',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      Slider(
+                        value: provider.maxRadiusKm.clamp(500.0, 5000.0),
+                        onChanged: (value) {
+                          provider.sliderMaxRadius(value);
+                          print(value);
+                        },
+                        divisions: 9,
+                        min: 500,
+                        max: 5000,
+                        label: '${provider.maxRadiusKm.round()} km',
+                        onChangeEnd: (value) => provider.getEarthquakeData(),
+                      ),
+                    ],
+                  )
+                : Text('On the location setting'),
+
+            Text(
+              'Set new Magnitude',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Slider(
+              value: provider.minmagnitude.clamp(1.0, 10.0),
+              onChanged: (value) {
+                provider.sliderMinMagnitude(value);
+                print(value);
+              },
+              divisions: 18,
+              min: 1,
+              max: 10,
+              label: provider.minmagnitude.toStringAsFixed(1),
+              onChangeEnd: (value) => provider.getEarthquakeData(),
+            ),
           ],
         ),
       ),

@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:earthquake_app/providers/app_data_provider.dart';
 import 'package:earthquake_app/settings_page.dart';
 import 'package:earthquake_app/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -49,6 +52,21 @@ class _HomePageState extends State<HomePage> {
                             .features![index]
                             .properties!;
                         return ListTile(
+                          onTap: () {
+                            final longitude = provider
+                                .earthquakeModel!
+                                .features![index]
+                                .geometry!
+                                .coordinates?[0];
+                            final latitude = provider
+                                .earthquakeModel!
+                                .features![index]
+                                .geometry!
+                                .coordinates?[1];
+                            if (longitude != null && latitude != null) {
+                              openMap(latitude, longitude);
+                            }
+                          },
                           title: Text(data.place ?? data.title ?? 'Unknown'),
                           subtitle: Text(
                             getFormattedDateTime(
@@ -118,6 +136,21 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
     );
+  }
+
+  Future<void> openMap(num latitude, num longitude) async {
+    String url = '';
+    if (Platform.isAndroid) {
+      url = 'geo:$latitude,$longitude?q=$latitude,$longitude';
+      print(url);
+    } else {
+      url = 'http://maps.apple.com/?q=$latitude,$longitude';
+    }
+    if (await canLaunchUrlString(url)) {
+      await launchUrlString(url);
+    } else {
+      showMsg(context, 'Fail to open a map');
+    }
   }
 }
 
